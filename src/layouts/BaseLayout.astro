@@ -38,6 +38,19 @@ const fullTitle = page === 'index' ? `${siteName}（中文翻译）` : `${title}
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
+        let saved = null;
+        try {
+          saved = localStorage.getItem('claude-code-in-action-theme');
+        } catch {}
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        root.dataset.theme =
+          saved === 'light' || saved === 'dark' ? saved : prefersDark ? 'dark' : 'light';
+      })();
+    </script>
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -54,8 +67,45 @@ const fullTitle = page === 'index' ? `${siteName}（中文翻译）` : `${title}
   <body>
     <header class="site-header">
       <div class="container">
-        <a class="brand" href={base}>Claude Code 实战课程（中文）</a>
-        <span class="subtitle">{subtitle}</span>
+        <div class="brand-block">
+          <a class="brand" href={base}>Claude Code 实战课程（中文）</a>
+          <span class="subtitle">{subtitle}</span>
+        </div>
+        <button
+          type="button"
+          class="theme-toggle"
+          data-theme-toggle
+          aria-label="夜间模式"
+          aria-pressed="false"
+          title="切换到夜间模式"
+        >
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"></path>
+            </svg>
+          </span>
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path
+                d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"
+              ></path>
+            </svg>
+          </span>
+        </button>
       </div>
     </header>
 
@@ -114,5 +164,50 @@ const fullTitle = page === 'index' ? `${siteName}（中文翻译）` : `${title}
         </footer>
       </div>
     </div>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const button = document.querySelector('[data-theme-toggle]');
+        const media = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const savedTheme = () => {
+          try {
+            const value = localStorage.getItem('claude-code-in-action-theme');
+            return value === 'light' || value === 'dark' ? value : null;
+          } catch {
+            return null;
+          }
+        };
+
+        const syncButton = () => {
+          if (!button) return;
+          const dark = root.dataset.theme === 'dark';
+          button.setAttribute('aria-pressed', String(dark));
+          button.setAttribute('title', dark ? '切换到浅色模式' : '切换到夜间模式');
+        };
+
+        const followSystem = (event) => {
+          if (savedTheme()) return;
+          root.dataset.theme = event.matches ? 'dark' : 'light';
+          syncButton();
+        };
+
+        if (!savedTheme()) {
+          media.addEventListener('change', followSystem);
+        }
+
+        button?.addEventListener('click', () => {
+          const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('claude-code-in-action-theme', next);
+          } catch {}
+          media.removeEventListener('change', followSystem);
+          syncButton();
+        });
+
+        syncButton();
+      })();
+    </script>
   </body>
 </html>

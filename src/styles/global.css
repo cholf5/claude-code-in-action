@@ -7,6 +7,7 @@
 
 /* 1. 设计变量 -------------------------------------------------------------- */
 :root {
+  color-scheme: light;
   --bg-1: #f6f1e7;
   --bg-2: #eef6ff;
   --ink: #1b1a17;
@@ -17,6 +18,65 @@
   --border: #e3d8c8;
   --shadow: 0 12px 30px rgba(30, 25, 20, 0.12);
   --code-bg: #f3f4f6;
+  --glow-a: #fff4da;
+  --glow-b: #e0f2ff;
+  --surface: rgba(255, 255, 255, 0.85);
+  --surface-soft: rgba(255, 255, 255, 0.7);
+  --surface-card: rgba(255, 255, 255, 0.82);
+  --quote-bg: rgba(216, 103, 43, 0.08);
+  --tag-bg: rgba(27, 124, 122, 0.12);
+  --on-accent: #ffffff;
+  --image-shadow: 0 10px 20px rgba(25, 25, 25, 0.12);
+}
+
+/* 夜间配色：手动选择时由 data-theme 生效 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-1: #141210;
+  --bg-2: #0f1518;
+  --ink: #e9e4da;
+  --muted: #a49d92;
+  --accent: #f08b53;
+  --accent-2: #5cc8c4;
+  --card: #1c1917;
+  --border: #34302a;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --code-bg: #26221e;
+  --glow-a: rgba(240, 139, 83, 0.1);
+  --glow-b: rgba(92, 200, 196, 0.1);
+  --surface: rgba(28, 25, 23, 0.9);
+  --surface-soft: rgba(255, 255, 255, 0.04);
+  --surface-card: rgba(255, 255, 255, 0.04);
+  --quote-bg: rgba(240, 139, 83, 0.12);
+  --tag-bg: rgba(92, 200, 196, 0.15);
+  --on-accent: #1b1209;
+  --image-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* 未启用脚本时：跟随系统深色偏好 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg-1: #141210;
+    --bg-2: #0f1518;
+    --ink: #e9e4da;
+    --muted: #a49d92;
+    --accent: #f08b53;
+    --accent-2: #5cc8c4;
+    --card: #1c1917;
+    --border: #34302a;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    --code-bg: #26221e;
+    --glow-a: rgba(240, 139, 83, 0.1);
+    --glow-b: rgba(92, 200, 196, 0.1);
+    --surface: rgba(28, 25, 23, 0.9);
+    --surface-soft: rgba(255, 255, 255, 0.04);
+    --surface-card: rgba(255, 255, 255, 0.04);
+    --quote-bg: rgba(240, 139, 83, 0.12);
+    --tag-bg: rgba(92, 200, 196, 0.15);
+    --on-accent: #1b1209;
+    --image-shadow: 0 10px 20px rgba(0, 0, 0, 0.45);
+  }
 }
 
 /* 2. 基础样式 -------------------------------------------------------------- */
@@ -30,8 +90,8 @@ body {
   color: var(--ink);
   font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
   background:
-    radial-gradient(1200px 600px at 10% -20%, #fff4da 0%, transparent 60%),
-    radial-gradient(900px 500px at 90% 0%, #e0f2ff 0%, transparent 55%),
+    radial-gradient(1200px 600px at 10% -20%, var(--glow-a) 0%, transparent 60%),
+    radial-gradient(900px 500px at 90% 0%, var(--glow-b) 0%, transparent 55%),
     linear-gradient(180deg, var(--bg-1), var(--bg-2));
 }
 
@@ -78,6 +138,14 @@ a:hover {
 /* 与 .layout 同宽，保证页头标题和正文左对齐 */
 .site-header .container {
   width: min(1180px, 94vw);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-block {
+  min-width: 0;
 }
 
 .brand {
@@ -95,6 +163,50 @@ a:hover {
   font-size: 14px;
 }
 
+/* 主题切换按钮：没有 JavaScript 时隐藏，避免出现无效按钮 */
+.theme-toggle {
+  display: none;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--ink);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.js .theme-toggle {
+  display: inline-flex;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.theme-toggle svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.theme-icon-sun {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+
 /* 5. 课程导航 -------------------------------------------------------------- */
 .lesson-nav {
   display: flex;
@@ -107,7 +219,7 @@ a:hover {
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--surface-soft);
 }
 
 /* 6. 正文内容 -------------------------------------------------------------- */
@@ -186,7 +298,7 @@ blockquote {
   margin: 16px 0;
   padding: 12px 16px;
   border-left: 4px solid var(--accent);
-  background: rgba(216, 103, 43, 0.08);
+  background: var(--quote-bg);
   border-radius: 8px;
 }
 
@@ -209,7 +321,7 @@ blockquote p {
   margin-left: 8px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(27, 124, 122, 0.12);
+  background: var(--tag-bg);
   color: var(--accent-2);
   font-size: 12px;
 }
@@ -220,7 +332,7 @@ blockquote p {
   max-width: 100%;
   border-radius: 12px;
   margin: 12px 0;
-  box-shadow: 0 10px 20px rgba(25, 25, 25, 0.12);
+  box-shadow: var(--image-shadow);
 }
 
 /* 7. 侧边栏 ---------------------------------------------------------------- */
@@ -231,7 +343,7 @@ blockquote p {
   max-height: calc(100vh - 36px);
   overflow-y: auto;
   padding: 18px 16px;
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 16px;
   box-shadow: var(--shadow);
@@ -254,7 +366,7 @@ blockquote p {
   padding: 6px 10px;
   border-radius: 10px;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--surface-soft);
   border: 1px solid transparent;
 }
 
@@ -265,7 +377,7 @@ blockquote p {
 
 .sidebar-nav a.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: rgba(0, 0, 0, 0.05);
 }
 
@@ -280,7 +392,7 @@ blockquote p {
   padding: 14px 16px;
   border-radius: 14px;
   border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--surface-card);
 }
 
 .index-item span {

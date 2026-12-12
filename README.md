@@ -1,6 +1,6 @@
 # Claude Code 实战课程（中文翻译）
 
-Anthropic 官方课程 **Claude Code in Action** 的中文文字版。使用 Astro 构建，正文以 Markdown 维护，配图已本地化，构建产物是纯静态 HTML，不包含客户端框架。
+Anthropic 官方课程 **Claude Code in Action** 的中文文字版。使用 Astro 构建，正文以 Markdown 维护，配图已本地化，构建产物是纯静态 HTML，不包含客户端框架。站点支持浅色与夜间模式，默认跟随系统，也可在页头手动切换。
 
 [![Deploy to GitHub Pages](https://github.com/cholf5/claude-code-in-action/actions/workflows/deploy.yml/badge.svg)](https://github.com/cholf5/claude-code-in-action/actions/workflows/deploy.yml)
 [![Astro](https://img.shields.io/badge/Astro-7-FF5D01?logo=astro&logoColor=white)](https://astro.build)
@@ -14,7 +14,7 @@ Anthropic 官方课程 **Claude Code in Action** 的中文文字版。使用 Ast
 
 ## 技术栈
 
-- **Astro 7**：静态站点生成，构建结果无客户端 JavaScript
+- **Astro 7**：静态站点生成，仅主题切换使用少量内联 JavaScript
 - **Markdown 内容集合**：21 节课的正文与元数据分离
 - **sharp**：构建时自动压缩和转换本地图片
 - **原生 CSS**：全站共用一份样式表
@@ -39,6 +39,8 @@ npm run preview  # 预览构建结果
 │       └── deploy.yml         # GitHub Pages 自动部署
 ├── astro.config.mjs
 ├── docs/
+│   ├── plans/
+│   │   └── 2026-12-13-dark-mode-design.md  # 夜间模式设计记录
 │   └── preview.webp           # README 预览图
 ├── package.json
 ├── src/
@@ -75,7 +77,7 @@ source: "https://anthropic.skilljar.com/claude-code-in-action/303241"
 ---
 ```
 
-`BaseLayout.astro` 在构建时读取整个内容集合，自动生成侧边栏、上一节/下一节和页脚，并输出 SEO/Open Graph 标签。页面跳转、目录和课程列表都是构建好的静态链接，不依赖运行时 JavaScript。
+`BaseLayout.astro` 在构建时读取整个内容集合，自动生成侧边栏、上一节/下一节和页脚，并输出 SEO/Open Graph 标签。页面跳转、目录和课程列表都是构建好的静态链接。唯一的运行时脚本是页头的主题切换：首次访问跟随系统 `prefers-color-scheme`，手动选择保存在 `localStorage`（键名 `claude-code-in-action-theme`）。
 
 ## 修改内容
 
@@ -88,7 +90,7 @@ source: "https://anthropic.skilljar.com/claude-code-in-action/303241"
 3. 如有配图，放到 `src/assets/images/`，在 Markdown 中用 `../../assets/images/文件名` 引用；
 4. 不需要改导航或目录，构建时会自动收录。
 
-**修改样式**：编辑 `src/styles/global.css`。
+**修改样式**：编辑 `src/styles/global.css`。浅色变量在 `:root`，夜间变量在 `:root[data-theme="dark"]` 和 `prefers-color-scheme` 媒体查询中，两者需要保持同步。
 
 **修改页面骨架**：编辑 `src/layouts/BaseLayout.astro`。
 
