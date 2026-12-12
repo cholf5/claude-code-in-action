@@ -2,6 +2,8 @@
 
 Anthropic 官方课程 **Claude Code in Action** 的中文文字版。使用 Astro 构建，正文以 Markdown 维护，配图已本地化，构建产物是纯静态 HTML，不包含客户端框架。
 
+在线访问：<https://cholf5.github.io/claude-code-in-action/>
+
 > 视频、满意度调查和测验属于交互内容，需要回到原课程页面完成。
 > 原课程地址：<https://anthropic.skilljar.com/claude-code-in-action/303233>
 
@@ -18,7 +20,7 @@ Anthropic 官方课程 **Claude Code in Action** 的中文文字版。使用 Ast
 
 ```bash
 npm install
-npm run dev      # 本地开发，默认 http://localhost:4321
+npm run dev      # 本地开发，默认 http://localhost:4321/claude-code-in-action/
 npm run build    # 构建到 dist/
 npm run preview  # 预览构建结果
 ```
@@ -88,19 +90,15 @@ source: "https://anthropic.skilljar.com/claude-code-in-action/303241"
 
 ## 部署
 
-构建后把 `dist/` 目录发布到任意静态托管即可。
+站点已配置为 GitHub Pages 项目站点：
 
-GitHub Pages 项目站点需要在 `astro.config.mjs` 中设置 `site` 和 `base`：
+- `site`: `https://cholf5.github.io`
+- `base`: `/claude-code-in-action`
+- 在线地址：<https://cholf5.github.io/claude-code-in-action/>
 
-```js
-export default defineConfig({
-  site: 'https://<用户名>.github.io',
-  base: '/<仓库名>',
-  // 其余配置保持不变
-});
-```
+推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动安装依赖、构建并把 `dist/` 发布到 GitHub Pages。也可以在 Actions 页面手动触发 `Deploy to GitHub Pages`。
 
-布局中的链接使用 `import.meta.env.BASE_URL` 生成，会自动带上 `base`。如果部署在根域名或自定义域名下，省略 `base` 即可。
+如果 fork 了仓库或修改了仓库名，需要同步修改 `astro.config.mjs` 中的 `site` 和 `base`，否则静态资源路径会不正确。部署在根域名或自定义域名下时，省略 `base` 即可。
 
 ## 内容说明
 
