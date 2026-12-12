@@ -2,7 +2,12 @@
 
 Anthropic 官方课程 **Claude Code in Action** 的中文文字版。使用 Astro 构建，正文以 Markdown 维护，配图已本地化，构建产物是纯静态 HTML，不包含客户端框架。
 
-在线访问：<https://cholf5.github.io/claude-code-in-action/>
+[![Deploy to GitHub Pages](https://github.com/cholf5/claude-code-in-action/actions/workflows/deploy.yml/badge.svg)](https://github.com/cholf5/claude-code-in-action/actions/workflows/deploy.yml)
+[![Astro](https://img.shields.io/badge/Astro-7-FF5D01?logo=astro&logoColor=white)](https://astro.build)
+
+**在线访问：<https://cholf5.github.io/claude-code-in-action/>**
+
+![课程页面预览](docs/preview.webp)
 
 > 视频、满意度调查和测验属于交互内容，需要回到原课程页面完成。
 > 原课程地址：<https://anthropic.skilljar.com/claude-code-in-action/303233>
@@ -29,7 +34,12 @@ npm run preview  # 预览构建结果
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── deploy.yml         # GitHub Pages 自动部署
 ├── astro.config.mjs
+├── docs/
+│   └── preview.webp           # README 预览图
 ├── package.json
 ├── src/
 │   ├── assets/
