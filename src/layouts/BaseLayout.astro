@@ -1,0 +1,118 @@
+---
+import { getCollection } from 'astro:content';
+import { base, lessonHref } from '../lib/url';
+import '../styles/global.css';
+
+interface NavLesson {
+  id: string;
+  title: string;
+}
+
+interface Props {
+  title: string;
+  subtitle?: string;
+  description?: string;
+  page?: 'index' | 'lesson';
+  current?: string;
+  prev?: NavLesson;
+  next?: NavLesson;
+}
+
+const {
+  title,
+  subtitle = '基于 Skilljar 官方课程内容整理，仅含文字与图片',
+  description = 'Anthropic 官方课程《Claude Code in Action》的中文翻译',
+  page = 'lesson',
+  current,
+  prev,
+  next,
+} = Astro.props;
+
+const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+const siteName = 'Claude Code 实战课程';
+const fullTitle = page === 'index' ? `${siteName}（中文翻译）` : `${title} | ${siteName}`;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container">
+        <a class="brand" href={base}>Claude Code 实战课程（中文）</a>
+        <span class="subtitle">{subtitle}</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-title">课程导航</div>
+        <nav class="sidebar-nav" aria-label="课程目录">
+          <a
+            href={base}
+            class:list={[{ active: page === 'index' }]}
+            aria-current={page === 'index' ? 'page' : undefined}>课程目录</a
+          >
+          {
+            lessons.map((lesson) => (
+              <a
+                href={lessonHref(lesson.id)}
+                class:list={[{ active: current === lesson.id }]}
+                aria-current={current === lesson.id ? 'page' : undefined}
+              >
+                {lesson.data.title}
+              </a>
+            ))
+          }
+        </nav>
+      </aside>
+
+      <div class="main">
+        {
+          page === 'lesson' && (
+            <nav class="lesson-nav container" aria-label="本节导航">
+              {prev && <a href={lessonHref(prev.id)}>上一节</a>}
+              <a href={base}>目录</a>
+              {next && <a href={lessonHref(next.id)}>下一节</a>}
+            </nav>
+          )
+        }
+
+        <main class="container content">
+          <div class="content-card">
+            <slot />
+          </div>
+        </main>
+
+        <footer class="site-footer container">
+          {
+            page === 'lesson' ? (
+              next ? (
+                <>下一节：<a href={lessonHref(next.id)}>{next.title}</a></>
+              ) : (
+                <>返回目录：<a href={base}>课程目录</a></>
+              )
+            ) : (
+              '本站内容为课程中文翻译，保留原链接与图片引用，便于回溯原文。'
+            )
+          }
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

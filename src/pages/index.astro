@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { lessonHref } from '../lib/url';
+
+const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="课程目录"
+  subtitle="基于 Skilljar 官方课程内容整理，仅含文字与图片"
+  page="index"
+  description="Anthropic 官方课程《Claude Code in Action》的中文翻译，可离线阅读。"
+>
+  <h1>课程目录</h1>
+  <p>
+    这是对课程 “Claude Code in Action” 的中文翻译版本，适合静态发布与离线阅读。视频与交互
+    问卷/测验需要回到原课程页面完成。
+  </p>
+  <p>
+    原课程链接：
+    <a href="https://anthropic.skilljar.com/claude-code-in-action/303233"
+      >https://anthropic.skilljar.com/claude-code-in-action/303233</a
+    >
+  </p>
+
+  <div class="index-list">
+    {
+      lessons.map((lesson) => (
+        <div class="index-item">
+          <a href={lessonHref(lesson.id)}>
+            {String(lesson.data.order).padStart(2, '0')} {lesson.data.title}
+          </a>
+          <span class="tag">{lesson.data.tag}</span>
+        </div>
+      ))
+    }
+  </div>
+</BaseLayout>

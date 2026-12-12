@@ -1,0 +1,55 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface NavLesson {
+  id: string;
+  title: string;
+}
+
+interface Props {
+  entry: CollectionEntry<'lessons'>;
+  prev?: NavLesson;
+  next?: NavLesson;
+}
+
+export async function getStaticPaths() {
+  const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+
+  return lessons.map((entry, index) => {
+    const previous = lessons[index - 1];
+    const following = lessons[index + 1];
+
+    return {
+      params: { slug: entry.id },
+      props: {
+        entry,
+        prev: previous ? { id: previous.id, title: previous.data.title } : undefined,
+        next: following ? { id: following.id, title: following.data.title } : undefined,
+      },
+    };
+  });
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout
+  title={entry.data.title}
+  subtitle={entry.data.subtitle}
+  page="lesson"
+  current={entry.id}
+  prev={prev}
+  next={next}
+>
+  <h1>{entry.data.title}</h1>
+  <div class="lesson-meta">
+    原文链接：
+    <a href={entry.data.source}>{entry.data.source}</a>
+    <span class="tag">{entry.data.tag}</span>
+  </div>
+  <div class="content-body">
+    <Content />
+  </div>
+</BaseLayout>
